@@ -1,0 +1,29 @@
+version: "3.8"
+
+services:
+  mqtt:
+    image: eclipse-mosquitto:2
+    container_name: mqtt
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_log:/mosquitto/log
+
+  api:
+    image: ursuoanaflorina/factory_api:latest
+    container_name: factory_api
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    depends_on:
+      - mqtt
+    environment:
+      MQTT_HOST: mqtt
+      MQTT_PORT: 1883
+
+volumes:
+  mosquitto_data:
+  mosquitto_log:
